@@ -335,7 +335,7 @@ Exchange rates provided by
 <script>
 
 // =================================
-// PRIORITY & DEFAULT FAVORITE CURRENCIES
+// PRIORITY CURRENCIES
 // =================================
 
 const PRIORITY_CURRENCIES = [
@@ -355,8 +355,6 @@ const PRIORITY_CURRENCIES = [
     "NZD"
 ];
 
-const DEFAULT_FAVORITES = ["KES", "PLN"];
-
 
 // =================================
 // GLOBAL VARIABLES
@@ -367,27 +365,21 @@ let order = [];
 let favorites = [];
 
 try {
-    const rawFavorites = localStorage.getItem("favorites");
-    if (rawFavorites === null) {
-        favorites = [...DEFAULT_FAVORITES];
-    } else {
-        favorites = JSON.parse(rawFavorites);
-        if (!Array.isArray(favorites)) {
-            favorites = [...DEFAULT_FAVORITES];
-        }
+    favorites = JSON.parse(
+        localStorage.getItem("favorites") || "[]"
+    );
+
+    if (!Array.isArray(favorites)) {
+        favorites = [];
     }
 } catch (err) {
-    favorites = [...DEFAULT_FAVORITES];
+    favorites = [];
 }
 
-// Seed KES & PLN into favorites once if not yet seeded
-if (!localStorage.getItem("seeded_kes_pln")) {
-    DEFAULT_FAVORITES.forEach(code => {
-        if (!favorites.includes(code)) {
-            favorites.push(code);
-        }
-    });
-    localStorage.setItem("seeded_kes_pln", "true");
+// One-time cleanup if KES/PLN were auto-seeded into favorites previously
+if (localStorage.getItem("seeded_kes_pln") === "true") {
+    favorites = favorites.filter(code => code !== "KES" && code !== "PLN");
+    localStorage.removeItem("seeded_kes_pln");
     localStorage.setItem("favorites", JSON.stringify(favorites));
 }
 
@@ -575,7 +567,7 @@ function renderTable() {
     const amount = parseFloat(document.getElementById("amount").value) || 0;
     const search = document.getElementById("search").value.trim().toUpperCase();
 
-    // Sort: 1. Favorites, 2. Priority currencies, 3. Saved/alphabetical order
+    // Sort: 1. User-starred Favorites, 2. Priority currencies, 3. Saved/alphabetical order
     const list = [...order].sort((a, b) => {
         const aFav = favorites.includes(a) ? 0 : 1;
         const bFav = favorites.includes(b) ? 0 : 1;
