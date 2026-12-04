@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -67,6 +66,12 @@ button {
     cursor: pointer;
 }
 
+.btn-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .action-btn {
     background: #2563eb;
     color: white;
@@ -78,6 +83,19 @@ button {
 
 .action-btn:hover {
     background: #1d4ed8;
+}
+
+.secondary-btn {
+    background: #e2e8f0;
+    color: #172033;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.secondary-btn:hover {
+    background: #cbd5e1;
 }
 
 .status {
@@ -100,6 +118,11 @@ table {
 th {
     background: #172033;
     color: white;
+    text-align: left;
+}
+
+th:last-child {
+    text-align: right;
 }
 
 th, td {
@@ -109,10 +132,27 @@ th, td {
 
 td:last-child {
     text-align: right;
+    font-variant-numeric: tabular-nums;
 }
 
 .favorite {
     background: #fff8dc;
+}
+
+.priority {
+    background: #f0f7ff;
+}
+
+.badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+    background: #dbeafe;
+    color: #1e40af;
+    vertical-align: middle;
 }
 
 .star {
@@ -189,16 +229,20 @@ td:last-child {
 
 <select id="base">
 
-<option value="USD">USD</option>
-<option value="INR" selected>INR</option>
-<option value="EUR">EUR</option>
-<option value="GBP">GBP</option>
-<option value="JPY">JPY</option>
-<option value="AUD">AUD</option>
-<option value="CAD">CAD</option>
-<option value="CHF">CHF</option>
-<option value="SGD">SGD</option>
-<option value="AED">AED</option>
+<option value="USD">USD - US Dollar</option>
+<option value="INR" selected>INR - Indian Rupee</option>
+<option value="EUR">EUR - Euro</option>
+<option value="GBP">GBP - British Pound</option>
+<option value="AED">AED - UAE Dirham</option>
+<option value="MYR">MYR - Malaysian Ringgit</option>
+<option value="CAD">CAD - Canadian Dollar</option>
+<option value="SGD">SGD - Singapore Dollar</option>
+<option value="AUD">AUD - Australian Dollar</option>
+<option value="JPY">JPY - Japanese Yen</option>
+<option value="CHF">CHF - Swiss Franc</option>
+<option value="KES">KES - Kenyan Shilling</option>
+<option value="PLN">PLN - Polish Zloty</option>
+<option value="NZD">NZD - New Zealand Dollar</option>
 
 </select>
 
@@ -211,12 +255,14 @@ td:last-child {
 <input
     id="search"
     type="text"
-    placeholder="Search USD, EUR, INR..."
+    placeholder="Search USD, Euro, Kenyan, Zloty, INR..."
 >
 
 </div>
 
 </div>
+
+<div class="btn-group">
 
 <button
     class="action-btn"
@@ -224,6 +270,16 @@ td:last-child {
 >
     🔄 Refresh Rates
 </button>
+
+<button
+    class="secondary-btn"
+    onclick="resetOrder()"
+    title="Restore default major-currencies-first order"
+>
+    ↺ Reset Order
+</button>
+
+</div>
 
 <p id="status" class="status">
 Loading rates...
@@ -279,34 +335,85 @@ Exchange rates provided by
 <script>
 
 // =================================
+// PRIORITY & DEFAULT FAVORITE CURRENCIES
+// =================================
+
+const PRIORITY_CURRENCIES = [
+    "USD",
+    "INR",
+    "EUR",
+    "GBP",
+    "AED",
+    "MYR",
+    "CAD",
+    "SGD",
+    "AUD",
+    "JPY",
+    "CHF",
+    "KES",
+    "PLN",
+    "NZD"
+];
+
+const DEFAULT_FAVORITES = ["KES", "PLN"];
+
+
+// =================================
 // GLOBAL VARIABLES
 // =================================
 
 let rates = {};
 let order = [];
-
 let favorites = [];
 
 try {
-    favorites = JSON.parse(
-        localStorage.getItem("favorites") || "[]"
-    );
-
-    if (!Array.isArray(favorites)) {
-        favorites = [];
+    const rawFavorites = localStorage.getItem("favorites");
+    if (rawFavorites === null) {
+        favorites = [...DEFAULT_FAVORITES];
+    } else {
+        favorites = JSON.parse(rawFavorites);
+        if (!Array.isArray(favorites)) {
+            favorites = [...DEFAULT_FAVORITES];
+        }
     }
-
 } catch (err) {
-    favorites = [];
+    favorites = [...DEFAULT_FAVORITES];
+}
+
+// Seed KES & PLN into favorites once if not yet seeded
+if (!localStorage.getItem("seeded_kes_pln")) {
+    DEFAULT_FAVORITES.forEach(code => {
+        if (!favorites.includes(code)) {
+            favorites.push(code);
+        }
+    });
+    localStorage.setItem("seeded_kes_pln", "true");
+    localStorage.setItem("favorites", JSON.stringify(favorites));
 }
 
 
 // =================================
-// SAVE DATA
+// BUILD DEFAULT PRIORITY-FIRST ORDER
+// =================================
+
+function buildDefaultOrder(availableCodes) {
+    const priorityInRates = PRIORITY_CURRENCIES.filter(
+        code => availableCodes.includes(code)
+    );
+
+    const remainingSorted = availableCodes
+        .filter(code => !PRIORITY_CURRENCIES.includes(code))
+        .sort();
+
+    return [...priorityInRates, ...remainingSorted];
+}
+
+
+// =================================
+// SAVE & RESET ORDER
 // =================================
 
 function saveData() {
-
     localStorage.setItem(
         "favorites",
         JSON.stringify(favorites)
@@ -316,7 +423,13 @@ function saveData() {
         "currencyOrder",
         JSON.stringify(order)
     );
+}
 
+function resetOrder() {
+    localStorage.removeItem("currencyOrder");
+    order = buildDefaultOrder(Object.keys(rates));
+    saveData();
+    renderTable();
 }
 
 
@@ -325,77 +438,39 @@ function saveData() {
 // =================================
 
 function toggleFavorite(code) {
-
     if (favorites.includes(code)) {
-
-        favorites = favorites.filter(
-            x => x !== code
-        );
-
+        favorites = favorites.filter(x => x !== code);
     } else {
-
         favorites.push(code);
-
     }
 
     saveData();
-
     renderTable();
-
 }
 
 
 // =================================
-// MOVE CURRENCY UP
+// MOVE CURRENCY UP / DOWN
 // =================================
 
 function moveUp(code) {
-
     const idx = order.indexOf(code);
 
     if (idx > 0) {
-
-        [
-            order[idx - 1],
-            order[idx]
-        ] = [
-            order[idx],
-            order[idx - 1]
-        ];
-
+        [order[idx - 1], order[idx]] = [order[idx], order[idx - 1]];
         saveData();
-
         renderTable();
-
     }
-
 }
 
-
-// =================================
-// MOVE CURRENCY DOWN
-// =================================
-
 function moveDown(code) {
-
     const idx = order.indexOf(code);
 
     if (idx >= 0 && idx < order.length - 1) {
-
-        [
-            order[idx + 1],
-            order[idx]
-        ] = [
-            order[idx],
-            order[idx + 1]
-        ];
-
+        [order[idx + 1], order[idx]] = [order[idx], order[idx + 1]];
         saveData();
-
         renderTable();
-
     }
-
 }
 
 
@@ -404,281 +479,180 @@ function moveDown(code) {
 // =================================
 
 async function loadRates() {
-
-    const status =
-        document.getElementById("status");
-
-    const base =
-        document.getElementById("base").value;
+    const status = document.getElementById("status");
+    const base = document.getElementById("base").value;
 
     try {
+        status.innerText = "Loading exchange rates...";
 
-        status.innerText =
-            "Loading exchange rates...";
-
-        const url =
-            `https://open.er-api.com/v6/latest/${encodeURIComponent(base)}`;
-
-        console.log("Fetching:", url);
-
+        const url = `https://open.er-api.com/v6/latest/${encodeURIComponent(base)}`;
         const response = await fetch(url);
 
         if (!response.ok) {
-
-            throw new Error(
-                "HTTP Error: " + response.status
-            );
-
+            throw new Error("HTTP Error: " + response.status);
         }
 
         const data = await response.json();
-
-        console.log("API Response:", data);
 
         if (
             data.result !== "success" ||
             !data.rates ||
             typeof data.rates !== "object"
         ) {
-
             throw new Error(
-                data["error-type"] ||
-                "Invalid exchange rate response"
+                data["error-type"] || "Invalid exchange rate response"
             );
-
         }
 
-        // Store rates
-
         rates = data.rates;
-
-        // Base currency is always 1
-
         rates[base] = 1;
 
+        const allCodes = Object.keys(rates);
 
-        // Restore saved currency order
-
+        // Restore saved currency order if available; otherwise use priority-first order
         let savedOrder = [];
-
         try {
-
             savedOrder = JSON.parse(
                 localStorage.getItem("currencyOrder") || "[]"
             );
-
             if (!Array.isArray(savedOrder)) {
                 savedOrder = [];
             }
-
         } catch (err) {
-
             savedOrder = [];
-
         }
-
 
         if (savedOrder.length) {
+            order = savedOrder.filter(code => rates[code] !== undefined);
 
-            order = savedOrder.filter(
-                code => rates[code] !== undefined
+            const missing = buildDefaultOrder(
+                allCodes.filter(code => !order.includes(code))
             );
-
-            Object.keys(rates).forEach(code => {
-
-                if (!order.includes(code)) {
-
-                    order.push(code);
-
-                }
-
-            });
-
+            order.push(...missing);
         } else {
-
-            order = Object.keys(rates).sort();
-
+            order = buildDefaultOrder(allCodes);
         }
-
 
         saveData();
 
-
-        // Display update date
-
-        const updateDate =
-            data.time_last_update_utc || "Unknown";
-
+        const updateDate = data.time_last_update_utc || "Unknown";
         status.innerText =
-            `Successfully loaded ${Object.keys(rates).length} currencies | Base: ${base} | Updated: ${updateDate}`;
+            `Successfully loaded ${allCodes.length} currencies | Base: ${base} | Updated: ${updateDate}`;
 
         renderTable();
 
+    } catch (err) {
+        console.error("Currency loading error:", err);
+        status.innerText = "Error loading rates: " + err.message;
     }
-
-    catch (err) {
-
-        console.error(
-            "Currency loading error:",
-            err
-        );
-
-        status.innerText =
-            "Error loading rates: " + err.message;
-
-    }
-
 }
+
 
 // =================================
 // GET FULL CURRENCY NAME
 // =================================
 
+const currencyDisplayNames = new Intl.DisplayNames(['en'], { type: 'currency' });
+
 function getCurrencyName(code) {
-
-    const names = new Intl.DisplayNames(
-        ['en'],
-        { type: 'currency' }
-    );
-
-    return names.of(code) || code;
+    try {
+        return currencyDisplayNames.of(code) || code;
+    } catch (e) {
+        return code;
+    }
 }
+
 
 // =================================
 // RENDER CURRENCY TABLE
 // =================================
 
 function renderTable() {
-
     if (!Object.keys(rates).length) {
         return;
     }
 
-    const amount =
-        parseFloat(
-            document.getElementById("amount").value
-        ) || 0;
+    const amount = parseFloat(document.getElementById("amount").value) || 0;
+    const search = document.getElementById("search").value.trim().toUpperCase();
 
-    const search =
-        document.getElementById("search")
-        .value
-        .trim()
-        .toUpperCase();
-
-
-    let list = [...order];
-
-
-    // Favorites first
-
-    list.sort((a, b) => {
-
-        const af =
-            favorites.includes(a) ? 0 : 1;
-
-        const bf =
-            favorites.includes(b) ? 0 : 1;
-
-        if (af !== bf) {
-            return af - bf;
+    // Sort: 1. Favorites, 2. Priority currencies, 3. Saved/alphabetical order
+    const list = [...order].sort((a, b) => {
+        const aFav = favorites.includes(a) ? 0 : 1;
+        const bFav = favorites.includes(b) ? 0 : 1;
+        if (aFav !== bFav) {
+            return aFav - bFav;
         }
 
-        return order.indexOf(a) -
-               order.indexOf(b);
+        const aPri = PRIORITY_CURRENCIES.includes(a) ? 0 : 1;
+        const bPri = PRIORITY_CURRENCIES.includes(b) ? 0 : 1;
+        if (aPri !== bPri) {
+            return aPri - bPri;
+        }
 
+        return order.indexOf(a) - order.indexOf(b);
     });
-
 
     let html = "";
 
-
     for (const code of list) {
-
-        if (
-            search &&
-            !code.toUpperCase().includes(search)
-        ) {
-            continue;
-        }
-
         if (rates[code] === undefined) {
             continue;
         }
 
-        const value =
-            amount * rates[code];
+        const fullName = getCurrencyName(code);
 
+        if (
+            search &&
+            !code.toUpperCase().includes(search) &&
+            !fullName.toUpperCase().includes(search)
+        ) {
+            continue;
+        }
+
+        const value = amount * rates[code];
+        const isFav = favorites.includes(code);
+        const isPriority = PRIORITY_CURRENCIES.includes(code);
+        const rowClass = isFav ? "favorite" : (isPriority ? "priority" : "");
 
         html += `
+        <tr class="${rowClass}">
+            <td>
+                <span
+                    class="star"
+                    onclick="toggleFavorite('${code}')"
+                    title="Toggle favorite"
+                >${isFav ? "⭐" : "☆"}</span>
+            </td>
 
-        <tr class="${
-            favorites.includes(code)
-            ? "favorite"
-            : ""
-        }">
+            <td>
+                <button
+                    class="move"
+                    onclick="moveUp('${code}')"
+                    title="Move up"
+                >▲</button>
+                <button
+                    class="move"
+                    onclick="moveDown('${code}')"
+                    title="Move down"
+                >▼</button>
+            </td>
 
-        <td>
+            <td>
+                <strong>${code}</strong> - ${fullName}
+                ${isPriority ? '<span class="badge">Major</span>' : ""}
+            </td>
 
-            <span
-                class="star"
-                onclick="toggleFavorite('${code}')"
-                title="Toggle favorite"
-            >
-
-            ${
-                favorites.includes(code)
-                ? "⭐"
-                : "☆"
-            }
-
-            </span>
-
-        </td>
-
-
-        <td>
-
-            <button
-                class="move"
-                onclick="moveUp('${code}')"
-                title="Move up"
-            >▲</button>
-
-            <button
-                class="move"
-                onclick="moveDown('${code}')"
-                title="Move down"
-            >▼</button>
-
-        </td>
-
-
-        <td>
-        <strong>${code} - ${getCurrencyName(code)}</strong>
-        </td>
-
-
-        <td>
-
-            ${value.toLocaleString(
-                undefined,
-                {
+            <td>
+                ${value.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
                     maximumFractionDigits: 4
-                }
-            )}
-
-        </td>
-
+                })}
+            </td>
         </tr>
-
         `;
-
     }
 
-
-    document.getElementById("results")
-        .innerHTML = html;
-
+    document.getElementById("results").innerHTML = html;
 }
 
 
@@ -686,28 +660,9 @@ function renderTable() {
 // EVENT LISTENERS
 // =================================
 
-document
-    .getElementById("amount")
-    .addEventListener(
-        "input",
-        renderTable
-    );
-
-
-document
-    .getElementById("search")
-    .addEventListener(
-        "input",
-        renderTable
-    );
-
-
-document
-    .getElementById("base")
-    .addEventListener(
-        "change",
-        loadRates
-    );
+document.getElementById("amount").addEventListener("input", renderTable);
+document.getElementById("search").addEventListener("input", renderTable);
+document.getElementById("base").addEventListener("change", loadRates);
 
 
 // =================================
