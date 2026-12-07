@@ -4,68 +4,245 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Tools</title>
-
     <style>
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface-subtle: #f8fafc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 12px 24px -6px rgba(15, 23, 42, 0.1), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: "Segoe UI", Arial, sans-serif;
-            background-color: #f5f7fa;
+            font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background: radial-gradient(circle at top, #eef3ff 0%, var(--bg) 48%);
+            color: var(--text);
             margin: 0;
-            padding: 30px;
+            padding: 36px 20px 56px;
+            min-height: 100vh;
         }
 
         .container {
-            max-width: 900px;
-            margin: auto;
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .badge-pill {
+            display: inline-block;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+            border: 1px solid #bfdbfe;
         }
 
         h1 {
-            color: #172033;
-            text-align: center;
-            margin-bottom: 10px;
+            margin: 0 0 8px;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text);
         }
 
         .subtitle {
-            text-align: center;
-            color: #555;
-            margin-bottom: 30px;
+            margin: 0 auto;
+            max-width: 560px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1 1 260px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--surface-subtle);
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        .search-input:focus {
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            border: 1px solid var(--border);
+            background: var(--surface-subtle);
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 13px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-btn:hover {
+            color: var(--text);
+            border-color: #cbd5e1;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
         }
 
         .tools {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+            gap: 18px;
         }
 
         .card {
-            background: white;
-            border: 1px solid #dce2ea;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: #bfdbfe;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .tool-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .category-tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            padding: 4px 9px;
+            border-radius: 999px;
         }
 
         .card h3 {
-            margin-top: 0;
-            color: #172033;
+            margin: 0 0 6px;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
         }
 
         .card p {
-            color: #666;
-            min-height: 40px;
+            margin: 0 0 20px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
         }
 
         .btn {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
             text-decoration: none;
-            background: #2563eb;
-            color: white;
-            padding: 10px 16px;
-            border-radius: 8px;
+            background: var(--primary);
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 14px;
             font-weight: 600;
+            transition: background 0.15s ease;
         }
 
         .btn:hover {
-            background: #1d4ed8;
+            background: var(--primary-hover);
+        }
+
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            background: var(--surface);
+            border: 1px dashed #cbd5e1;
+            border-radius: var(--radius);
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        .empty-state.visible {
+            display: block;
         }
     </style>
 </head>
@@ -74,76 +251,199 @@
 
 <div class="container">
 
-    <h1>My Tools</h1>
-    <p class="subtitle">
-        Collection of useful calculators and utilities
-    </p>
+    <header class="header">
+        <div class="badge-pill">Personal Workspace</div>
+        <h1>My Tools</h1>
+        <p class="subtitle">
+            Quick-access calculators, market targets, and unit conversion utilities.
+        </p>
+    </header>
 
-    <div class="tools">
-
-        <div class="card">
-            <h3>Price Comparator</h3>
-            <p>Compare equivalent prices across multiple shops.</p>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/price-comparator/index.html" target="_blank" rel="noopener">Open Tool</a>
+    <section class="controls" aria-label="Filter and search tools">
+        <div class="search-wrap">
+            <input
+                id="toolSearch"
+                class="search-input"
+                type="search"
+                placeholder="Search tools by name or description..."
+                autocomplete="off"
+            >
         </div>
-
-        <div class="card">
-            <h3>Stock Target (Individual)</h3>
-            <p>Calculate individual stock target values.</p>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/stock-target-indv-clear/index.html" target="_blank" rel="noopener">Open Tool</a>
+        <div class="filter-group" role="group" aria-label="Tool categories">
+            <button class="filter-btn active" data-category="all" type="button">All</button>
+            <button class="filter-btn" data-category="finance" type="button">Markets & Finance</button>
+            <button class="filter-btn" data-category="converters" type="button">Converters</button>
+            <button class="filter-btn" data-category="labs" type="button">Labs</button>
         </div>
+    </section>
 
-        <div class="card">
-            <h3>Currency Convertor</h3>
-            <p>Convert currencies.</p>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/curr-conv/index.html" target="_blank" rel="noopener">Open Tool</a>
-        </div>
+    <main class="tools" id="toolsGrid">
 
-        <div class="card">
-            <h3>Length Conversion</h3>
-            <p>Length Conversion utilities.</p>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/length-conv/index.html" target="_blank" rel="noopener">Open Tool</a>
-        </div>
+        <article class="card" data-category="finance">
+            <div>
+                <div class="card-top">
+                    <div class="tool-icon">🏷️</div>
+                    <span class="category-tag">Shopping</span>
+                </div>
+                <h3>Price Comparator</h3>
+                <p>Compare equivalent unit prices across multiple shops to spot better deals.</p>
+            </div>
+            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/price-comparator/index.html" target="_blank" rel="noopener">Open Tool →</a>
+        </article>
 
-        <div class="card">
-            <h3>Weight Conversion</h3>
-            <p>Weight Conversion utilities.</p>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/weight-conv/index.html" target="_blank" rel="noopener">Open Tool</a>
-        </div>
+        <article class="card" data-category="finance">
+            <div>
+                <div class="card-top">
+                    <div class="tool-icon">🎯</div>
+                    <span class="category-tag">Markets</span>
+                </div>
+                <h3>Stock Target (Individual)</h3>
+                <p>Calculate individual stock target levels and upside/downside scenarios.</p>
+            </div>
+            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/stock-target-indv-clear/index.html" target="_blank" rel="noopener">Open Tool →</a>
+        </article>
 
-        <div class="card">
-            <h3>Area Conversion</h3>
-            <p>Area Conversion utilities.</p>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/area-conv/index.html" target="_blank" rel="noopener">Open Tool</a>
-        </div>
+        <article class="card" data-category="converters">
+            <div>
+                <div class="card-top">
+                    <div class="tool-icon">💱</div>
+                    <span class="category-tag">Converters</span>
+                </div>
+                <h3>Currency Convertor</h3>
+                <p>Convert amounts across currencies quickly and cleanly.</p>
+            </div>
+            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/curr-conv/index.html" target="_blank" rel="noopener">Open Tool →</a>
+        </article>
 
-        <div class="card">
-            <h3>Volume Conversion</h3>
-            <p>Volume Conversion utilities.</p>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/vol-conv/index.html" target="_blank" rel="noopener">Open Tool</a>
-        </div>
+        <article class="card" data-category="converters">
+            <div>
+                <div class="card-top">
+                    <div class="tool-icon">📏</div>
+                    <span class="category-tag">Converters</span>
+                </div>
+                <h3>Length Conversion</h3>
+                <p>Convert between metric and imperial length units with precision.</p>
+            </div>
+            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/length-conv/index.html" target="_blank" rel="noopener">Open Tool →</a>
+        </article>
 
-        <div class="card">
-            <h3>Interest Calculation</h3>
-            <p>Interest Calculation utilities.</p>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/int-calc/index.html" target="_blank" rel="noopener">Open Tool</a>
-        </div>
+        <article class="card" data-category="converters">
+            <div>
+                <div class="card-top">
+                    <div class="tool-icon">⚖️</div>
+                    <span class="category-tag">Converters</span>
+                </div>
+                <h3>Weight Conversion</h3>
+                <p>Convert grams, kilograms, pounds, and ounces effortlessly.</p>
+            </div>
+            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/weight-conv/index.html" target="_blank" rel="noopener">Open Tool →</a>
+        </article>
 
-        <div class="card">
-            <h3>G-Sec Calculations</h3>
-            <p>G-Sec calculation utilities.</p>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/gsec-calc/index.html" target="_blank" rel="noopener">Open Tool</a>
-        </div>
+        <article class="card" data-category="converters">
+            <div>
+                <div class="card-top">
+                    <div class="tool-icon">📐</div>
+                    <span class="category-tag">Converters</span>
+                </div>
+                <h3>Area Conversion</h3>
+                <p>Convert square meters, square feet, acres, and land measurements.</p>
+            </div>
+            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/area-conv/index.html" target="_blank" rel="noopener">Open Tool →</a>
+        </article>
 
-        <div class="card">
-            <h3>Test Tool</h3>
-            <p>Testing and experimental utilities.</p>
-            <a class="btn" href="https://your-test-tool-url.example.com" target="_blank" rel="noopener">Open Tool</a>
-        </div>
+        <article class="card" data-category="converters">
+            <div>
+                <div class="card-top">
+                    <div class="tool-icon">🧪</div>
+                    <span class="category-tag">Converters</span>
+                </div>
+                <h3>Volume Conversion</h3>
+                <p>Convert liters, milliliters, gallons, and cubic measurements.</p>
+            </div>
+            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/vol-conv/index.html" target="_blank" rel="noopener">Open Tool →</a>
+        </article>
 
+        <article class="card" data-category="finance">
+            <div>
+                <div class="card-top">
+                    <div class="tool-icon">🧮</div>
+                    <span class="category-tag">Finance</span>
+                </div>
+                <h3>Interest Calculation</h3>
+                <p>Compute simple and compound interest across custom tenures and rates.</p>
+            </div>
+            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/int-calc/index.html" target="_blank" rel="noopener">Open Tool →</a>
+        </article>
+
+        <article class="card" data-category="finance">
+            <div>
+                <div class="card-top">
+                    <div class="tool-icon">🏛️</div>
+                    <span class="category-tag">Fixed Income</span>
+                </div>
+                <h3>G-Sec Calculations</h3>
+                <p>Calculate government security yields, pricing, and cash flows.</p>
+            </div>
+            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/gsec-calc/index.html" target="_blank" rel="noopener">Open Tool →</a>
+        </article>
+
+        <article class="card" data-category="labs">
+            <div>
+                <div class="card-top">
+                    <div class="tool-icon">🔬</div>
+                    <span class="category-tag">Experimental</span>
+                </div>
+                <h3>Test Tool</h3>
+                <p>Sandbox space for testing new calculators and experimental utilities.</p>
+            </div>
+            <a class="btn" href="https://your-test-tool-url.example.com" target="_blank" rel="noopener">Open Tool →</a>
+        </article>
+
+    </main>
+
+    <div class="empty-state" id="emptyState">
+        No matching tools found. Try clearing your search or switching categories.
     </div>
 
 </div>
+
+<script>
+    const searchInput = document.getElementById("toolSearch");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const cards = document.querySelectorAll("#toolsGrid .card");
+    const emptyState = document.getElementById("emptyState");
+
+    let activeCategory = "all";
+
+    function filterCards() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+            const matchesCategory =
+                activeCategory === "all" || card.dataset.category === activeCategory;
+            const textContent = card.textContent.toLowerCase();
+            const matchesQuery = !query || textContent.includes(query);
+
+            const show = matchesCategory && matchesQuery;
+            card.style.display = show ? "flex" : "none";
+            if (show) visibleCount += 1;
+        });
+
+        emptyState.classList.toggle("visible", visibleCount === 0);
+    }
+
+    searchInput.addEventListener("input", filterCards);
+
+    filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            filterButtons.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeCategory = btn.dataset.category;
+            filterCards();
+        });
+    });
+</script>
 
 </body>
 </html>
