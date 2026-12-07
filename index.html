@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Tools</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+
     <style>
         :root {
             --bg: #f4f6fb;
@@ -88,7 +90,6 @@
         }
 
         .search-wrap {
-            position: relative;
             flex: 1 1 260px;
         }
 
@@ -180,7 +181,6 @@
             display: grid;
             place-items: center;
             font-size: 18px;
-            font-weight: 700;
             flex-shrink: 0;
         }
 
@@ -208,6 +208,7 @@
             color: var(--muted);
             font-size: 14px;
             line-height: 1.5;
+            min-height: 42px;
         }
 
         .btn {
@@ -252,10 +253,10 @@
 <div class="container">
 
     <header class="header">
-        <div class="badge-pill">Personal Workspace</div>
+        <div class="badge-pill">Calculators &amp; Utilities</div>
         <h1>My Tools</h1>
         <p class="subtitle">
-            Quick-access calculators, market targets, and unit conversion utilities.
+            Collection of useful calculators and utilities
         </p>
     </header>
 
@@ -265,13 +266,13 @@
                 id="toolSearch"
                 class="search-input"
                 type="search"
-                placeholder="Search tools by name or description..."
+                placeholder="Search tools..."
                 autocomplete="off"
             >
         </div>
         <div class="filter-group" role="group" aria-label="Tool categories">
             <button class="filter-btn active" data-category="all" type="button">All</button>
-            <button class="filter-btn" data-category="finance" type="button">Markets & Finance</button>
+            <button class="filter-btn" data-category="finance" type="button">Markets &amp; Finance</button>
             <button class="filter-btn" data-category="converters" type="button">Converters</button>
             <button class="filter-btn" data-category="labs" type="button">Labs</button>
         </div>
@@ -286,9 +287,9 @@
                     <span class="category-tag">Shopping</span>
                 </div>
                 <h3>Price Comparator</h3>
-                <p>Compare equivalent unit prices across multiple shops to spot better deals.</p>
+                <p>Compare equivalent prices across multiple shops.</p>
             </div>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/price-comparator/index.html" target="_blank" rel="noopener">Open Tool →</a>
+            <a class="btn" href="price-comparator/">Open Tool →</a>
         </article>
 
         <article class="card" data-category="finance">
@@ -298,9 +299,9 @@
                     <span class="category-tag">Markets</span>
                 </div>
                 <h3>Stock Target (Individual)</h3>
-                <p>Calculate individual stock target levels and upside/downside scenarios.</p>
+                <p>Calculate individual stock target values.</p>
             </div>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/stock-target-indv-clear/index.html" target="_blank" rel="noopener">Open Tool →</a>
+            <a class="btn" href="stock-target-indv-clear/">Open Tool →</a>
         </article>
 
         <article class="card" data-category="converters">
@@ -310,9 +311,9 @@
                     <span class="category-tag">Converters</span>
                 </div>
                 <h3>Currency Convertor</h3>
-                <p>Convert amounts across currencies quickly and cleanly.</p>
+                <p>Convert currencies.</p>
             </div>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/curr-conv/index.html" target="_blank" rel="noopener">Open Tool →</a>
+            <a class="btn" href="curr-conv/">Open Tool →</a>
         </article>
 
         <article class="card" data-category="converters">
@@ -322,9 +323,9 @@
                     <span class="category-tag">Converters</span>
                 </div>
                 <h3>Length Conversion</h3>
-                <p>Convert between metric and imperial length units with precision.</p>
+                <p>Length Conversion utilities.</p>
             </div>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/length-conv/index.html" target="_blank" rel="noopener">Open Tool →</a>
+            <a class="btn" href="length-conv/">Open Tool →</a>
         </article>
 
         <article class="card" data-category="converters">
@@ -334,9 +335,9 @@
                     <span class="category-tag">Converters</span>
                 </div>
                 <h3>Weight Conversion</h3>
-                <p>Convert grams, kilograms, pounds, and ounces effortlessly.</p>
+                <p>Weight Conversion utilities.</p>
             </div>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/weight-conv/index.html" target="_blank" rel="noopener">Open Tool →</a>
+            <a class="btn" href="weight-conv/">Open Tool →</a>
         </article>
 
         <article class="card" data-category="converters">
@@ -346,9 +347,9 @@
                     <span class="category-tag">Converters</span>
                 </div>
                 <h3>Area Conversion</h3>
-                <p>Convert square meters, square feet, acres, and land measurements.</p>
+                <p>Area Conversion utilities.</p>
             </div>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/area-conv/index.html" target="_blank" rel="noopener">Open Tool →</a>
+            <a class="btn" href="area-conv/">Open Tool →</a>
         </article>
 
         <article class="card" data-category="converters">
@@ -358,9 +359,9 @@
                     <span class="category-tag">Converters</span>
                 </div>
                 <h3>Volume Conversion</h3>
-                <p>Convert liters, milliliters, gallons, and cubic measurements.</p>
+                <p>Volume Conversion utilities.</p>
             </div>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/vol-conv/index.html" target="_blank" rel="noopener">Open Tool →</a>
+            <a class="btn" href="vol-conv/">Open Tool →</a>
         </article>
 
         <article class="card" data-category="finance">
@@ -370,9 +371,9 @@
                     <span class="category-tag">Finance</span>
                 </div>
                 <h3>Interest Calculation</h3>
-                <p>Compute simple and compound interest across custom tenures and rates.</p>
+                <p>Interest Calculation utilities.</p>
             </div>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/int-calc/index.html" target="_blank" rel="noopener">Open Tool →</a>
+            <a class="btn" href="int-calc/">Open Tool →</a>
         </article>
 
         <article class="card" data-category="finance">
@@ -382,9 +383,9 @@
                     <span class="category-tag">Fixed Income</span>
                 </div>
                 <h3>G-Sec Calculations</h3>
-                <p>Calculate government security yields, pricing, and cash flows.</p>
+                <p>G-Sec calculation utilities.</p>
             </div>
-            <a class="btn" href="https://github.com/mig182/my_tools/blob/main/gsec-calc/index.html" target="_blank" rel="noopener">Open Tool →</a>
+            <a class="btn" href="gsec-calc/">Open Tool →</a>
         </article>
 
         <article class="card" data-category="labs">
@@ -394,9 +395,9 @@
                     <span class="category-tag">Experimental</span>
                 </div>
                 <h3>Test Tool</h3>
-                <p>Sandbox space for testing new calculators and experimental utilities.</p>
+                <p>Testing and experimental utilities.</p>
             </div>
-            <a class="btn" href="https://your-test-tool-url.example.com" target="_blank" rel="noopener">Open Tool →</a>
+            <a class="btn" href="test/">Open Tool →</a>
         </article>
 
     </main>
