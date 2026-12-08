@@ -22,7 +22,7 @@
             --radius: 14px;
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -280,6 +280,18 @@
 
     <main class="tools" id="toolsGrid">
 
+        <article class="card" data-category="converters">
+            <div>
+                <div class="card-top">
+                    <div class="tool-icon">💱</div>
+                    <span class="category-tag">Converters</span>
+                </div>
+                <h3>Currency Convertor</h3>
+                <p>Convert currencies.</p>
+            </div>
+            <a class="btn" href="curr-conv/">Open Tool →</a>
+        </article>
+
         <article class="card" data-category="finance">
             <div>
                 <div class="card-top">
@@ -302,18 +314,6 @@
                 <p>Calculate individual stock target values.</p>
             </div>
             <a class="btn" href="stock-target-indv-clear/">Open Tool →</a>
-        </article>
-
-        <article class="card" data-category="converters">
-            <div>
-                <div class="card-top">
-                    <div class="tool-icon">💱</div>
-                    <span class="category-tag">Converters</span>
-                </div>
-                <h3>Currency Convertor</h3>
-                <p>Convert currencies.</p>
-            </div>
-            <a class="btn" href="curr-conv/">Open Tool →</a>
         </article>
 
         <article class="card" data-category="converters">
