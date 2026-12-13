@@ -1,0 +1,76 @@
+name: Keep App Awake
+
+on:
+  schedule:
+    # Runs every 12 hours (UTC). Adjust cron to your preferred schedule.
+    - cron: "0 */12 * * *"
+  workflow_dispatch: # Allows manual testing from the GitHub Actions tab
+
+jobs:
+  wake-apps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Playwright and Chromium
+        run: |
+          pip install --upgrade pip
+          pip install playwright
+          playwright install --with-deps chromium
+
+      - name: Visit URLs and wake apps if needed
+        env:
+          APP_URLS: ${{ vars.APP_URLS }}
+        run: |
+          python - <<'EOF'
+          import os
+          import re
+          from playwright.sync_api import sync_playwright
+
+          raw_urls = os.environ.get("APP_URLS", "")
+          urls = [u.strip() for u in re.split(r"[\n,]+", raw_urls) if u.strip()]
+
+          if not urls:
+              raise ValueError("APP_URLS repository variable is empty or not set.")
+
+          failures = []
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+
+              for idx, url in enumerate(urls, start=1):
+                  print(f"\n--- [{idx}/{len(urls)}] Checking: {url} ---")
+                  context = browser.new_context(viewport={"width": 1280, "height": 800})
+                  page = context.new_page()
+                  try:
+                      page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                      page.wait_for_timeout(4000)
+
+                      btn = page.get_by_role("button", name="Yes, get this app back up!")
+                      if btn.count() > 0 and btn.first.is_visible():
+                          print("Wake-up button found. Clicking...")
+                          btn.first.click()
+                          page.wait_for_timeout(8000)
+                          print("Clicked wake-up button and waited for app boot.")
+                      else:
+                          print("App appears awake or button not present.")
+                  except Exception as exc:
+                      print(f"Error visiting {url}: {exc}")
+                      failures.append((url, str(exc)))
+                  finally:
+                      context.close()
+
+              browser.close()
+
+          if failures:
+              summary = "; ".join(f"{u} -> {err}" for u, err in failures)
+              raise RuntimeError(f"One or more sites failed: {summary}")
+          EOF
